@@ -36,7 +36,7 @@ type Template = {
 type ColorBox = {
   name: string;
   className: string;
-  color: string;
+  swatch: string;
   html: string;
 };
 
@@ -53,7 +53,7 @@ const colorBoxes: ColorBox[] = [
   {
     name: "Blue",
     className: "tint-blue",
-    color: "#2563eb",
+    swatch: "#2563eb",
     html: `<section class="note-box tint-blue">
   <h2>Key idea</h2>
   <p>Explain the important point here.</p>
@@ -62,7 +62,7 @@ const colorBoxes: ColorBox[] = [
   {
     name: "Green",
     className: "tint-green",
-    color: "#059669",
+    swatch: "#059669",
     html: `<section class="note-box tint-green">
   <h2>Remember</h2>
   <p>Add a rule, definition, or takeaway.</p>
@@ -71,7 +71,7 @@ const colorBoxes: ColorBox[] = [
   {
     name: "Amber",
     className: "tint-amber",
-    color: "#d97706",
+    swatch: "#d97706",
     html: `<section class="note-box tint-amber">
   <h2>Warning</h2>
   <p>Capture exceptions, mistakes, or exam traps.</p>
@@ -80,7 +80,7 @@ const colorBoxes: ColorBox[] = [
   {
     name: "Violet",
     className: "tint-violet",
-    color: "#7c3aed",
+    swatch: "#7c3aed",
     html: `<section class="note-box tint-violet">
   <h2>Formula note</h2>
   <p>Connect this idea with a math block.</p>
@@ -89,10 +89,55 @@ const colorBoxes: ColorBox[] = [
   {
     name: "Rose",
     className: "tint-rose",
-    color: "#e11d48",
+    swatch: "#e11d48",
     html: `<section class="note-box tint-rose">
   <h2>Question</h2>
   <p>Write a doubt, viva question, or follow-up.</p>
+</section>`
+  },
+  {
+    name: "Ocean",
+    className: "gradient-ocean",
+    swatch: "linear-gradient(135deg, #06b6d4, #2563eb)",
+    html: `<section class="note-box gradient-ocean">
+  <h2>Deep dive</h2>
+  <p>Use this for layered explanations or connected ideas.</p>
+</section>`
+  },
+  {
+    name: "Sunrise",
+    className: "gradient-sunrise",
+    swatch: "linear-gradient(135deg, #f97316, #ec4899)",
+    html: `<section class="note-box gradient-sunrise">
+  <h2>Important</h2>
+  <p>Highlight a result, deadline, or high-priority reminder.</p>
+</section>`
+  },
+  {
+    name: "Forest",
+    className: "gradient-forest",
+    swatch: "linear-gradient(135deg, #16a34a, #0d9488)",
+    html: `<section class="note-box gradient-forest">
+  <h2>Example</h2>
+  <p>Add a worked example, case, or practical application.</p>
+</section>`
+  },
+  {
+    name: "Aurora",
+    className: "gradient-aurora",
+    swatch: "linear-gradient(135deg, #8b5cf6, #22c55e)",
+    html: `<section class="note-box gradient-aurora">
+  <h2>Connection</h2>
+  <p>Link two concepts or summarize a pattern you noticed.</p>
+</section>`
+  },
+  {
+    name: "Slate",
+    className: "gradient-slate",
+    swatch: "linear-gradient(135deg, #334155, #0f766e)",
+    html: `<section class="note-box gradient-slate">
+  <h2>Reference</h2>
+  <p>Keep citations, constants, commands, or source notes here.</p>
 </section>`
   }
 ];
@@ -280,7 +325,7 @@ function buildExportPage(title: string, renderedBody: string, theme: ThemeMode) 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
   <style>
     :root{color-scheme:${dark ? "dark" : "light"};--bg:${dark ? "#071019" : "#f5f7fb"};--page:${dark ? "#101827" : "#ffffff"};--ink:${dark ? "#e8eef7" : "#172033"};--muted:${dark ? "#95a8bd" : "#64748b"};--line:${dark ? "rgba(148,163,184,.28)" : "rgba(100,116,139,.22)"};--code:#0f172a}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;padding:32px}.html-note{max-width:920px;margin:auto;background:var(--page);border:1px solid var(--line);border-radius:8px;padding:38px;box-shadow:0 18px 50px rgba(15,23,42,.08)}h1,h2,h3{letter-spacing:0;line-height:1.12}p,li,dd{line-height:1.72;color:color-mix(in srgb,var(--ink),var(--muted) 20%)}.note-box{border-left:5px solid #2563eb;border-radius:8px;padding:16px 18px;margin:18px 0;background:rgba(37,99,235,.08)}.tint-green{border-color:#059669;background:rgba(5,150,105,.1)}.tint-amber{border-color:#d97706;background:rgba(217,119,6,.12)}.tint-violet{border-color:#7c3aed;background:rgba(124,58,237,.1)}.tint-rose{border-color:#e11d48;background:rgba(225,29,72,.1)}pre{background:var(--code);color:#dbeafe;border-radius:8px;padding:16px;overflow:auto}code{font-family:Consolas,Menlo,monospace}.math-block{margin:18px 0;overflow:auto}.definition{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0}.definition dt{font-weight:800}.task-list{list-style:none;padding-left:0}.task-list input{margin-right:8px}.summary-card{border:1px solid var(--line);border-radius:8px;padding:18px;margin:20px 0;background:color-mix(in srgb,var(--page),var(--ink) 4%)}.note-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.hero-note{border-radius:8px;padding:24px;margin:20px 0;background:linear-gradient(135deg,rgba(37,99,235,.14),rgba(5,150,105,.12));border:1px solid var(--line)}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;padding:32px}.html-note{max-width:920px;margin:auto;background:var(--page);border:1px solid var(--line);border-radius:8px;padding:38px;box-shadow:0 18px 50px rgba(15,23,42,.08)}h1,h2,h3{letter-spacing:0;line-height:1.12}p,li,dd{line-height:1.72;color:color-mix(in srgb,var(--ink),var(--muted) 20%)}.note-box{border-left:5px solid #2563eb;border-radius:8px;padding:16px 18px;margin:18px 0;background:rgba(37,99,235,.08)}.tint-green{border-color:#059669;background:rgba(5,150,105,.1)}.tint-amber{border-color:#d97706;background:rgba(217,119,6,.12)}.tint-violet{border-color:#7c3aed;background:rgba(124,58,237,.1)}.tint-rose{border-color:#e11d48;background:rgba(225,29,72,.1)}.gradient-ocean{border-color:#0891b2;background:linear-gradient(135deg,rgba(6,182,212,.18),rgba(37,99,235,.12))}.gradient-sunrise{border-color:#f97316;background:linear-gradient(135deg,rgba(249,115,22,.2),rgba(236,72,153,.12))}.gradient-forest{border-color:#16a34a;background:linear-gradient(135deg,rgba(22,163,74,.18),rgba(13,148,136,.12))}.gradient-aurora{border-color:#8b5cf6;background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(34,197,94,.12))}.gradient-slate{border-color:#334155;background:linear-gradient(135deg,rgba(51,65,85,.16),rgba(15,118,110,.12))}pre{background:var(--code);color:#dbeafe;border-radius:8px;padding:16px;overflow:auto}code{font-family:Consolas,Menlo,monospace}.math-block{margin:18px 0;overflow:auto}.definition{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0}.definition dt{font-weight:800}.task-list{list-style:none;padding-left:0}.task-list input{margin-right:8px}.summary-card{border:1px solid var(--line);border-radius:8px;padding:18px;margin:20px 0;background:color-mix(in srgb,var(--page),var(--ink) 4%)}.note-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.hero-note{border-radius:8px;padding:24px;margin:20px 0;background:linear-gradient(135deg,rgba(37,99,235,.14),rgba(5,150,105,.12));border:1px solid var(--line)}
   </style>
 </head>
 <body>
@@ -430,11 +475,11 @@ export default function Home() {
                 <button
                   key={box.className}
                   onClick={() => insertHtml(box.html)}
-                  title={`${box.name} tint box`}
-                  aria-label={`${box.name} tint box`}
+                  title={`${box.name} color box`}
+                  aria-label={`${box.name} color box`}
                   className="h-11 rounded-lg border border-[color:var(--line)] bg-[color:var(--panel-solid)] p-1 transition hover:-translate-y-0.5 hover:border-[color:var(--accent)]"
                 >
-                  <span className="block h-full rounded-md" style={{ backgroundColor: box.color }} />
+                  <span className="block h-full rounded-md" style={{ background: box.swatch }} />
                 </button>
               ))}
             </div>
