@@ -11,6 +11,7 @@ import {
   Download,
   Eye,
   FileCode2,
+  FileText,
   Heading1,
   Highlighter,
   LayoutTemplate,
@@ -336,12 +337,59 @@ function buildExportPage(title: string, renderedBody: string, theme: ThemeMode) 
 </html>`;
 }
 
+function buildPdfStyles(theme: ThemeMode) {
+  const dark = theme === "night";
+  const colors = {
+    bg: dark ? "#071019" : "#f5f7fb",
+    page: dark ? "#101827" : "#ffffff",
+    ink: dark ? "#e8eef7" : "#172033",
+    body: dark ? "#c7d4e5" : "#334155",
+    muted: dark ? "#95a8bd" : "#64748b",
+    line: dark ? "rgba(148,163,184,.28)" : "rgba(100,116,139,.22)",
+    summary: dark ? "#162233" : "#f7f9fc",
+    inlineCodeBg: dark ? "rgba(34,211,238,.14)" : "rgba(37,99,235,.1)",
+    inlineCodeInk: dark ? "#67e8f9" : "#2563eb",
+    heroA: dark ? "rgba(34,211,238,.18)" : "rgba(37,99,235,.14)",
+    heroB: dark ? "rgba(52,211,153,.16)" : "rgba(5,150,105,.12)"
+  };
+
+  return `
+    .pdf-export-root{width:794px;min-height:1123px;background:${colors.bg};color:${colors.ink};font-family:Inter,Arial,sans-serif;padding:32px}
+    .pdf-note{background:${colors.page};border:1px solid ${colors.line};border-radius:8px;padding:38px}
+    .pdf-note h1,.pdf-note h2,.pdf-note h3{color:${colors.ink};letter-spacing:0;line-height:1.14;font-family:Inter,Arial,sans-serif}
+    .pdf-note h1{font-size:34px;margin:0 0 16px}.pdf-note h2{font-size:22px;margin:28px 0 10px}.pdf-note h3{font-size:18px;margin:22px 0 8px}
+    .pdf-note p,.pdf-note li,.pdf-note dd{color:${colors.body};font-size:15px;line-height:1.68}.pdf-note a{color:${dark ? "#67e8f9" : "#2563eb"}}
+    .pdf-note code{background:${colors.inlineCodeBg};color:${colors.inlineCodeInk};border-radius:4px;padding:2px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+    .pdf-note pre{background:#0f172a;color:#dbeafe;border-radius:8px;padding:16px;overflow:hidden}.pdf-note pre code{background:transparent;color:inherit;padding:0}
+    .pdf-note table{width:100%;border-collapse:collapse}.pdf-note th,.pdf-note td{border:1px solid ${colors.line};padding:10px}.pdf-note th{background:${dark ? "#172334" : "#eff6ff"}}
+    .pdf-note blockquote{margin:16px 0;border-left:4px solid #2563eb;background:${dark ? "rgba(34,211,238,.12)" : "rgba(37,99,235,.08)"};padding:12px 16px;border-radius:0 8px 8px 0}
+    .pdf-note .note-box{border-left:5px solid #2563eb;border-radius:8px;padding:16px 18px;margin:18px 0;background:${dark ? "rgba(37,99,235,.16)" : "rgba(37,99,235,.08)"}}
+    .pdf-note .note-box h2:first-child,.pdf-note .note-box h3:first-child{margin-top:0}.pdf-note .note-box p:last-child{margin-bottom:0}
+    .pdf-note .tint-green{border-color:#059669;background:${dark ? "rgba(5,150,105,.18)" : "rgba(5,150,105,.1)"}}
+    .pdf-note .tint-amber{border-color:#d97706;background:${dark ? "rgba(217,119,6,.2)" : "rgba(217,119,6,.12)"}}
+    .pdf-note .tint-violet{border-color:#7c3aed;background:${dark ? "rgba(124,58,237,.2)" : "rgba(124,58,237,.1)"}}
+    .pdf-note .tint-rose{border-color:#e11d48;background:${dark ? "rgba(225,29,72,.18)" : "rgba(225,29,72,.1)"}}
+    .pdf-note .gradient-ocean{border-color:#0891b2;background:linear-gradient(135deg,rgba(6,182,212,.2),rgba(37,99,235,.14))}
+    .pdf-note .gradient-sunrise{border-color:#f97316;background:linear-gradient(135deg,rgba(249,115,22,.22),rgba(236,72,153,.14))}
+    .pdf-note .gradient-forest{border-color:#16a34a;background:linear-gradient(135deg,rgba(22,163,74,.2),rgba(13,148,136,.14))}
+    .pdf-note .gradient-aurora{border-color:#8b5cf6;background:linear-gradient(135deg,rgba(139,92,246,.2),rgba(34,197,94,.14))}
+    .pdf-note .gradient-slate{border-color:#334155;background:linear-gradient(135deg,rgba(51,65,85,.2),rgba(15,118,110,.14))}
+    .pdf-note .math-block{margin:18px 0;overflow:hidden}.pdf-note .definition{border-top:1px solid ${colors.line};border-bottom:1px solid ${colors.line};padding:14px 0}
+    .pdf-note .definition dt{font-weight:800}.pdf-note .task-list{list-style:none;padding-left:0}.pdf-note .task-list input{margin-right:8px}
+    .pdf-note .summary-card{border:1px solid ${colors.line};border-radius:8px;padding:18px;margin:20px 0;background:${colors.summary}}
+    .pdf-note .summary-card h2:first-child{margin-top:0}.pdf-note .note-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+    .pdf-note .note-grid .note-box{margin:0}.pdf-note .hero-note{border-radius:8px;padding:24px;margin:20px 0;background:linear-gradient(135deg,${colors.heroA},${colors.heroB});border:1px solid ${colors.line}}
+    .pdf-note .hero-note h2:first-child{margin-top:0}
+  `;
+}
+
 export default function Home() {
   const [theme, setTheme] = useState<ThemeMode>("paper");
   const [viewMode, setViewMode] = useState<ViewMode>("split");
   const [title, setTitle] = useState(emptyTitle);
   const [html, setHtml] = useState(emptyHtml);
   const [saveStatus, setSaveStatus] = useState("Saved");
+  const [pdfStatus, setPdfStatus] = useState<"idle" | "exporting">("idle");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const rendered = useMemo(() => renderHtmlDraft(html), [html]);
@@ -406,6 +454,46 @@ export default function Home() {
     downloadFile(`${slugify(title)}-body.html`, rendered, "text/html");
   };
 
+  const exportPdf = async () => {
+    setPdfStatus("exporting");
+    const host = document.createElement("div");
+    host.style.position = "fixed";
+    host.style.left = "-10000px";
+    host.style.top = "0";
+    host.style.width = "794px";
+    host.style.pointerEvents = "none";
+    host.innerHTML = `<style>${buildPdfStyles(theme)}</style><main class="pdf-export-root"><article class="pdf-note">${rendered}</article></main>`;
+    document.body.appendChild(host);
+
+    try {
+      const html2pdf = (await import("html2pdf.js")).default;
+      const root = host.querySelector<HTMLElement>(".pdf-export-root");
+      if (!root) return;
+
+      await html2pdf()
+        .set({
+          margin: 0,
+          filename: `${slugify(title)}.pdf`,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: {
+            backgroundColor: theme === "night" ? "#071019" : "#f5f7fb",
+            scale: Math.min(2, window.devicePixelRatio || 1),
+            useCORS: true,
+            scrollX: 0,
+            scrollY: 0,
+            windowWidth: 794
+          },
+          jsPDF: { unit: "px", format: "a4", orientation: "portrait", compress: true },
+          pagebreak: { mode: ["css", "legacy"], avoid: [".note-box", ".summary-card", ".hero-note", "pre"] }
+        })
+        .from(root)
+        .save();
+    } finally {
+      host.remove();
+      setPdfStatus("idle");
+    }
+  };
+
   const copyRenderedHtml = async () => {
     await navigator.clipboard.writeText(rendered);
   };
@@ -449,6 +537,14 @@ export default function Home() {
           >
             <Download size={17} />
             <span className="hidden sm:inline">HTML</span>
+          </button>
+          <button
+            onClick={exportPdf}
+            disabled={pdfStatus === "exporting"}
+            className="flex h-10 items-center gap-2 rounded-lg border border-[color:var(--line)] bg-[color:var(--panel-solid)] px-3 text-sm font-black transition hover:border-[color:var(--accent)] hover:text-[color:var(--accent)] disabled:cursor-wait disabled:opacity-60"
+          >
+            <FileText size={17} />
+            <span className="hidden sm:inline">{pdfStatus === "exporting" ? "PDF..." : "PDF"}</span>
           </button>
           <IconButton label="Print preview" icon={FileCode2} onClick={() => window.print()} />
           <IconButton label="Toggle theme" icon={theme === "paper" ? Moon : Sun} onClick={() => setTheme(theme === "paper" ? "night" : "paper")} />
@@ -576,6 +672,10 @@ export default function Home() {
             <button onClick={exportHtml} className="flex items-center gap-2 rounded-lg border border-[color:var(--line)] bg-[color:var(--panel-solid)] px-3 py-2 text-left text-sm font-black transition hover:border-[color:var(--accent)]">
               <Download size={17} />
               Export complete HTML page
+            </button>
+            <button onClick={exportPdf} disabled={pdfStatus === "exporting"} className="flex items-center gap-2 rounded-lg border border-[color:var(--line)] bg-[color:var(--panel-solid)] px-3 py-2 text-left text-sm font-black transition hover:border-[color:var(--accent)] disabled:cursor-wait disabled:opacity-60">
+              <FileText size={17} />
+              {pdfStatus === "exporting" ? "Exporting PDF..." : "Export as PDF"}
             </button>
             <button onClick={copyRenderedHtml} className="flex items-center gap-2 rounded-lg border border-[color:var(--line)] bg-[color:var(--panel-solid)] px-3 py-2 text-left text-sm font-black transition hover:border-[color:var(--accent)]">
               <Copy size={17} />
