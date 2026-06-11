@@ -364,26 +364,31 @@ function buildPdfStyles(theme: ThemeMode) {
   };
 
   return `
-    * { margin: 0; padding: 0; }
-    .pdf-export-root { width:794px; background:${colors.bg}; color:${colors.ink}; font-family:Arial,sans-serif; padding:32px; font-size:16px; }
-    .pdf-note { background:${colors.page}; border:1px solid ${colors.line}; border-radius:8px; padding:38px; }
-    .pdf-note h1 { font-size:34px; margin:0 0 16px; font-weight:700; color:${colors.ink}; }
-    .pdf-note h2 { font-size:22px; margin:28px 0 10px; font-weight:700; color:${colors.ink}; }
-    .pdf-note h3 { font-size:18px; margin:22px 0 8px; font-weight:700; color:${colors.ink}; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    .pdf-export-root { width:794px; background:${colors.bg}; color:${colors.ink}; font-family:Arial,sans-serif; padding:32px; font-size:16px; min-height: auto; }
+    .pdf-note { background:${colors.page}; border:1px solid ${colors.line}; border-radius:8px; padding:38px; width:100%; }
+    .pdf-note h1 { font-size:34px; margin:0 0 16px; font-weight:700; color:${colors.ink}; page-break-after:avoid; }
+    .pdf-note h2 { font-size:22px; margin:28px 0 10px; font-weight:700; color:${colors.ink}; page-break-after:avoid; }
+    .pdf-note h3 { font-size:18px; margin:22px 0 8px; font-weight:700; color:${colors.ink}; page-break-after:avoid; }
     .pdf-note p { color:${colors.body}; font-size:15px; line-height:1.68; margin:10px 0; }
     .pdf-note li { color:${colors.body}; font-size:15px; line-height:1.68; margin:5px 0; }
     .pdf-note a { color:${dark ? "#67e8f9" : "#2563eb"}; text-decoration:underline; }
     .pdf-note code { background:${colors.inlineCodeBg}; color:${colors.inlineCodeInk}; border-radius:4px; padding:2px 5px; font-family:monospace; font-size:.92em; }
-    .pdf-note pre { background:#0f172a; color:#dbeafe; border-radius:8px; padding:16px; font-size:13px; overflow:auto; }
+    .pdf-note pre { background:#0f172a; color:#dbeafe; border-radius:8px; padding:16px; font-size:13px; overflow:auto; page-break-inside:avoid; }
     .pdf-note pre code { background:none; color:inherit; padding:0; }
-    .pdf-note .note-box { border-left:5px solid #2563eb; border-radius:8px; padding:16px 18px; margin:18px 0; background:${dark ? "rgba(37,99,235,.16)" : "rgba(37,99,235,.08)"}; }
+    .pdf-note .note-box { border-left:5px solid #2563eb; border-radius:8px; padding:16px 18px; margin:18px 0; background:${dark ? "rgba(37,99,235,.16)" : "rgba(37,99,235,.08)"}; page-break-inside:avoid; }
     .pdf-note .tint-green { border-color:#059669; background:${dark ? "rgba(5,150,105,.18)" : "rgba(5,150,105,.1)"}; }
     .pdf-note .tint-amber { border-color:#d97706; background:${dark ? "rgba(217,119,6,.2)" : "rgba(217,119,6,.12)"}; }
     .pdf-note .tint-violet { border-color:#7c3aed; background:${dark ? "rgba(124,58,237,.2)" : "rgba(124,58,237,.1)"}; }
     .pdf-note .tint-rose { border-color:#e11d48; background:${dark ? "rgba(225,29,72,.18)" : "rgba(225,29,72,.1)"}; }
-    .pdf-note .summary-card { border:1px solid ${colors.line}; border-radius:8px; padding:18px; margin:20px 0; background:${colors.summary}; }
-    .pdf-note .hero-note { padding:24px; margin:20px 0; background:linear-gradient(135deg,${colors.heroA},${colors.heroB}); border:1px solid ${colors.line}; border-radius:8px; }
-    .pdf-note .math-block { margin:18px 0; font-size:16px; }
+    .pdf-note .summary-card { border:1px solid ${colors.line}; border-radius:8px; padding:18px; margin:20px 0; background:${colors.summary}; page-break-inside:avoid; }
+    .pdf-note .hero-note { padding:24px; margin:20px 0; background:linear-gradient(135deg,${colors.heroA},${colors.heroB}); border:1px solid ${colors.line}; border-radius:8px; page-break-inside:avoid; }
+    .pdf-note .math-block { margin:18px 0; font-size:16px; page-break-inside:avoid; }
+    .pdf-note .gradient-ocean { border-color:#0891b2; background:linear-gradient(135deg,rgba(6,182,212,.2),rgba(37,99,235,.14)); }
+    .pdf-note .gradient-sunrise { border-color:#f97316; background:linear-gradient(135deg,rgba(249,115,22,.22),rgba(236,72,153,.14)); }
+    .pdf-note .gradient-forest { border-color:#16a34a; background:linear-gradient(135deg,rgba(22,163,74,.2),rgba(13,148,136,.14)); }
+    .pdf-note .gradient-aurora { border-color:#8b5cf6; background:linear-gradient(135deg,rgba(139,92,246,.2),rgba(34,197,94,.14)); }
+    .pdf-note .gradient-slate { border-color:#334155; background:linear-gradient(135deg,rgba(51,65,85,.2),rgba(15,118,110,.14)); }
     .pdf-note .credits { margin-top:28px; padding-top:18px; border-top:1px solid ${colors.line}; font-size:12px; color:${colors.muted}; }
     .pdf-note ul, .pdf-note ol { margin-left:24px; }
     table { width:100%; border-collapse:collapse; }
@@ -488,6 +493,7 @@ export default function Home() {
     host.style.left = "0";
     host.style.width = "794px";
     host.style.display = "block";
+    host.style.visibility = "visible";
     
     const creditsPdfHtml = `
       <footer class="credits">
@@ -502,12 +508,18 @@ export default function Home() {
     document.body.appendChild(host);
 
     try {
+      // Wait for render
+      await new Promise(resolve => setTimeout(resolve, 200));
+      
       const html2pdf = (await import("html2pdf.js")).default;
       const root = host.querySelector<HTMLElement>(".pdf-export-root");
       if (!root || !root.innerHTML.trim()) {
         console.warn("No content found for PDF export");
         return;
       }
+
+      // Get actual content height
+      const contentHeight = root.scrollHeight;
 
       await html2pdf()
         .set({
@@ -522,7 +534,7 @@ export default function Home() {
             scrollX: 0,
             scrollY: -99999,
             windowWidth: 794,
-            windowHeight: 1123
+            windowHeight: Math.max(contentHeight, 1123)
           } as Record<string, unknown>,
           jsPDF: { unit: "px", format: "a4", orientation: "portrait" }
         })
