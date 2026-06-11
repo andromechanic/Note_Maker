@@ -11,7 +11,9 @@
   "dependencies": {
     "@tailwindcss/typography": "^0.5.16",
     "framer-motion": "^12.18.1",
+    "html2canvas": "^1.4.1",
     "html2pdf.js": "^0.10.3",
+    "jspdf": "^4.2.1",
     "katex": "^0.16.22",
     "lucide-react": "^0.468.0",
     "markdown-it": "^14.1.0",

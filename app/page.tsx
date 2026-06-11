@@ -494,6 +494,7 @@ export default function Home() {
     host.style.width = "794px";
     host.style.display = "block";
     host.style.visibility = "visible";
+    host.style.backgroundColor = pdfExportTheme === "dark" ? "#071019" : "#f5f7fb";
     
     const creditsPdfHtml = `
       <footer class="credits">
@@ -508,38 +509,52 @@ export default function Home() {
     document.body.appendChild(host);
 
     try {
-      // Wait for render
-      await new Promise(resolve => setTimeout(resolve, 200));
+      await new Promise(resolve => setTimeout(resolve, 300));
       
-      const html2pdf = (await import("html2pdf.js")).default;
+      const { default: html2canvas } = await import("html2canvas");
+      const { jsPDF } = await import("jspdf");
+      
       const root = host.querySelector<HTMLElement>(".pdf-export-root");
-      if (!root || !root.innerHTML.trim()) {
-        console.warn("No content found for PDF export");
+      if (!root) {
+        console.error("Root element not found");
         return;
       }
 
-      // Get actual content height
-      const contentHeight = root.scrollHeight;
+      const canvas = await html2canvas(root, {
+        backgroundColor: pdfTheme === "night" ? "#071019" : "#f5f7fb",
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        logging: false,
+        windowHeight: root.scrollHeight + 100
+      });
 
-      await html2pdf()
-        .set({
-          margin: 0,
-          filename: `${slugify(title)}.pdf`,
-          image: { type: "png", quality: 0.98 },
-          html2canvas: {
-            backgroundColor: pdfTheme === "night" ? "#071019" : "#f5f7fb",
-            scale: 2,
-            useCORS: true,
-            allowTaint: true,
-            scrollX: 0,
-            scrollY: -99999,
-            windowWidth: 794,
-            windowHeight: Math.max(contentHeight, 1123)
-          } as Record<string, unknown>,
-          jsPDF: { unit: "px", format: "a4", orientation: "portrait" }
-        })
-        .from(root)
-        .save();
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "px",
+        format: [794, 1123]
+      });
+
+      const imgData = canvas.toDataURL("image/png");
+      const imgWidth = 794;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      // Add first page
+      pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+      heightLeft -= 1123;
+
+      // Add additional pages if needed
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+        heightLeft -= 1123;
+      }
+
+      pdf.save(`${slugify(title)}.pdf`);
     } catch (error) {
       console.error("PDF export error:", error);
       alert("Failed to export PDF. Check console for details.");
