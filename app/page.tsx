@@ -364,41 +364,31 @@ function buildPdfStyles(theme: ThemeMode) {
   };
 
   return `
-    * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-    .pdf-export-root{width:794px;min-height:1123px;background:${colors.bg};color:${colors.ink};font-family:"Segoe UI",Roboto,Inter,Arial,sans-serif;padding:32px;font-size:16px}
-    .pdf-note{background:${colors.page};border:1px solid ${colors.line};border-radius:8px;padding:38px}
-    .pdf-note h1,.pdf-note h2,.pdf-note h3{color:${colors.ink};letter-spacing:0;line-height:1.2;font-family:"Segoe UI",Roboto,Inter,Arial,sans-serif;-webkit-text-stroke:0.3px transparent}
-    .pdf-note h1{font-size:34px;margin:0 0 16px;font-weight:700}.pdf-note h2{font-size:22px;margin:28px 0 10px;font-weight:700}.pdf-note h3{font-size:18px;margin:22px 0 8px;font-weight:700}
-    .pdf-note p,.pdf-note li,.pdf-note dd{color:${colors.body};font-size:15px;line-height:1.68;font-weight:400}.pdf-note a{color:${dark ? "#67e8f9" : "#2563eb"};text-decoration:underline}
-    .pdf-note code{background:${colors.inlineCodeBg};color:${colors.inlineCodeInk};border-radius:4px;padding:2px 5px;font-family:"Courier New",Consolas,Menlo,monospace;font-size:.92em;font-weight:500}
-    .pdf-note pre{background:#0f172a;color:#dbeafe;border-radius:8px;padding:16px;overflow:visible;font-size:13px}.pdf-note pre code{background:transparent;color:inherit;padding:0;font-weight:400}
-    .pdf-note table{width:100%;border-collapse:collapse}.pdf-note th,.pdf-note td{border:1px solid ${colors.line};padding:10px;text-align:left}.pdf-note th{background:${dark ? "#172334" : "#eff6ff"};font-weight:700}
-    .pdf-note blockquote{margin:16px 0;border-left:4px solid #2563eb;background:${dark ? "rgba(34,211,238,.12)" : "rgba(37,99,235,.08)"};padding:12px 16px;border-radius:0 8px 8px 0}
-    .pdf-note .note-box{border-left:5px solid #2563eb;border-radius:8px;padding:16px 18px;margin:18px 0;background:${dark ? "rgba(37,99,235,.16)" : "rgba(37,99,235,.08)"}; page-break-inside:avoid}
-    .pdf-note .note-box h2:first-child,.pdf-note .note-box h3:first-child{margin-top:0}.pdf-note .note-box p:last-child{margin-bottom:0}
-    .pdf-note .tint-green{border-color:#059669;background:${dark ? "rgba(5,150,105,.18)" : "rgba(5,150,105,.1)"}}
-    .pdf-note .tint-amber{border-color:#d97706;background:${dark ? "rgba(217,119,6,.2)" : "rgba(217,119,6,.12)"}}
-    .pdf-note .tint-violet{border-color:#7c3aed;background:${dark ? "rgba(124,58,237,.2)" : "rgba(124,58,237,.1)"}}
-    .pdf-note .tint-rose{border-color:#e11d48;background:${dark ? "rgba(225,29,72,.18)" : "rgba(225,29,72,.1)"}}
-    .pdf-note .gradient-ocean{border-color:#0891b2;background:linear-gradient(135deg,rgba(6,182,212,.2),rgba(37,99,235,.14))}
-    .pdf-note .gradient-sunrise{border-color:#f97316;background:linear-gradient(135deg,rgba(249,115,22,.22),rgba(236,72,153,.14))}
-    .pdf-note .gradient-forest{border-color:#16a34a;background:linear-gradient(135deg,rgba(22,163,74,.2),rgba(13,148,136,.14))}
-    .pdf-note .gradient-aurora{border-color:#8b5cf6;background:linear-gradient(135deg,rgba(139,92,246,.2),rgba(34,197,94,.14))}
-    .pdf-note .gradient-slate{border-color:#334155;background:linear-gradient(135deg,rgba(51,65,85,.2),rgba(15,118,110,.14))}
-    .pdf-note .math-block{margin:18px 0;overflow:visible; page-break-inside:avoid}.pdf-note .definition{border-top:1px solid ${colors.line};border-bottom:1px solid ${colors.line};padding:14px 0}
-    .pdf-note .definition dt{font-weight:700}.pdf-note .task-list{list-style:none;padding-left:0}.pdf-note .task-list input{margin-right:8px}
-    .pdf-note .summary-card{border:1px solid ${colors.line};border-radius:8px;padding:18px;margin:20px 0;background:${colors.summary}; page-break-inside:avoid}
-    .pdf-note .summary-card h2:first-child{margin-top:0}.pdf-note .note-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
-    .pdf-note .note-grid .note-box{margin:0}.pdf-note .hero-note{border-radius:8px;padding:24px;margin:20px 0;background:linear-gradient(135deg,${colors.heroA},${colors.heroB});border:1px solid ${colors.line}; page-break-inside:avoid}
-    .pdf-note .hero-note h2:first-child{margin-top:0}
-    .pdf-note .credits{margin-top:28px;padding-top:18px;border-top:1px solid ${colors.line}}
-    .pdf-note .credits p{margin:0;color:${colors.muted};font-size:12.8px}
-    .pdf-note .credits-name{font-weight:700;color:color-mix(in srgb,${colors.ink},${colors.muted} 20%)}
-    .pdf-note .credits-email{color:${colors.muted};text-decoration:none;border-bottom:1px dashed transparent}
-    .pdf-note .credits-email:hover{color:${colors.ink}}
-    ul, ol { padding-left: 24px; }
-    li { margin: 6px 0; }
-    img { max-width: 100%; height: auto; page-break-inside: avoid; }
+    * { margin: 0; padding: 0; }
+    .pdf-export-root { width:794px; background:${colors.bg}; color:${colors.ink}; font-family:Arial,sans-serif; padding:32px; font-size:16px; }
+    .pdf-note { background:${colors.page}; border:1px solid ${colors.line}; border-radius:8px; padding:38px; }
+    .pdf-note h1 { font-size:34px; margin:0 0 16px; font-weight:700; color:${colors.ink}; }
+    .pdf-note h2 { font-size:22px; margin:28px 0 10px; font-weight:700; color:${colors.ink}; }
+    .pdf-note h3 { font-size:18px; margin:22px 0 8px; font-weight:700; color:${colors.ink}; }
+    .pdf-note p { color:${colors.body}; font-size:15px; line-height:1.68; margin:10px 0; }
+    .pdf-note li { color:${colors.body}; font-size:15px; line-height:1.68; margin:5px 0; }
+    .pdf-note a { color:${dark ? "#67e8f9" : "#2563eb"}; text-decoration:underline; }
+    .pdf-note code { background:${colors.inlineCodeBg}; color:${colors.inlineCodeInk}; border-radius:4px; padding:2px 5px; font-family:monospace; font-size:.92em; }
+    .pdf-note pre { background:#0f172a; color:#dbeafe; border-radius:8px; padding:16px; font-size:13px; overflow:auto; }
+    .pdf-note pre code { background:none; color:inherit; padding:0; }
+    .pdf-note .note-box { border-left:5px solid #2563eb; border-radius:8px; padding:16px 18px; margin:18px 0; background:${dark ? "rgba(37,99,235,.16)" : "rgba(37,99,235,.08)"}; }
+    .pdf-note .tint-green { border-color:#059669; background:${dark ? "rgba(5,150,105,.18)" : "rgba(5,150,105,.1)"}; }
+    .pdf-note .tint-amber { border-color:#d97706; background:${dark ? "rgba(217,119,6,.2)" : "rgba(217,119,6,.12)"}; }
+    .pdf-note .tint-violet { border-color:#7c3aed; background:${dark ? "rgba(124,58,237,.2)" : "rgba(124,58,237,.1)"}; }
+    .pdf-note .tint-rose { border-color:#e11d48; background:${dark ? "rgba(225,29,72,.18)" : "rgba(225,29,72,.1)"}; }
+    .pdf-note .summary-card { border:1px solid ${colors.line}; border-radius:8px; padding:18px; margin:20px 0; background:${colors.summary}; }
+    .pdf-note .hero-note { padding:24px; margin:20px 0; background:linear-gradient(135deg,${colors.heroA},${colors.heroB}); border:1px solid ${colors.line}; border-radius:8px; }
+    .pdf-note .math-block { margin:18px 0; font-size:16px; }
+    .pdf-note .credits { margin-top:28px; padding-top:18px; border-top:1px solid ${colors.line}; font-size:12px; color:${colors.muted}; }
+    .pdf-note ul, .pdf-note ol { margin-left:24px; }
+    table { width:100%; border-collapse:collapse; }
+    th, td { border:1px solid ${colors.line}; padding:10px; text-align:left; }
+    th { background:${dark ? "#172334" : "#eff6ff"}; font-weight:700; }
   `;
 }
 
@@ -493,11 +483,12 @@ export default function Home() {
   const exportPdf = async () => {
     setPdfStatus("exporting");
     const host = document.createElement("div");
-    host.style.position = "fixed";
-    host.style.left = "-10000px";
-    host.style.top = "0";
+    host.style.position = "absolute";
+    host.style.top = "-99999px";
+    host.style.left = "0";
     host.style.width = "794px";
-    host.style.pointerEvents = "none";
+    host.style.display = "block";
+    
     const creditsPdfHtml = `
       <footer class="credits">
         <p>
@@ -510,35 +501,38 @@ export default function Home() {
     host.innerHTML = `<style>${buildPdfStyles(pdfTheme)}</style><main class="pdf-export-root"><article class="pdf-note">${rendered}${creditsPdfHtml}</article></main>`;
     document.body.appendChild(host);
 
-
     try {
       const html2pdf = (await import("html2pdf.js")).default;
       const root = host.querySelector<HTMLElement>(".pdf-export-root");
-      if (!root) return;
+      if (!root || !root.innerHTML.trim()) {
+        console.warn("No content found for PDF export");
+        return;
+      }
 
       await html2pdf()
         .set({
           margin: 0,
           filename: `${slugify(title)}.pdf`,
-          image: { type: "png", quality: 1.0 },
+          image: { type: "png", quality: 0.98 },
           html2canvas: {
             backgroundColor: pdfTheme === "night" ? "#071019" : "#f5f7fb",
-            scale: 3,
+            scale: 2,
             useCORS: true,
+            allowTaint: true,
             scrollX: 0,
-            scrollY: 0,
+            scrollY: -99999,
             windowWidth: 794,
-            logging: false,
-            removeContainer: true,
-            foreignObjectRendering: true
+            windowHeight: 1123
           } as Record<string, unknown>,
-          jsPDF: { unit: "px", format: "a4", orientation: "portrait", compress: true },
-          pagebreak: { mode: ["css", "legacy"], avoid: [".note-box", ".summary-card", ".hero-note", "pre", "code"] }
+          jsPDF: { unit: "px", format: "a4", orientation: "portrait" }
         })
         .from(root)
         .save();
+    } catch (error) {
+      console.error("PDF export error:", error);
+      alert("Failed to export PDF. Check console for details.");
     } finally {
-      host.remove();
+      document.body.removeChild(host);
       setPdfStatus("idle");
     }
   };
